@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: E-commerce Order Service
+  version: 1.0.0
+  description: API for managing e-commerce orders
+
+servers:
+  - url: https://api.example.com
+    description: Production server
+
+paths:
+  /v1/orders:
+    post:
+      summary: Create a new order
+      operationId: createOrder
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Contract validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    OrderRequest:
+      type: object
+      required:
+        - order_id
+        - customer_id
+        - total_amount_cents
+        - status
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the order
+        customer_id:
+          type: string
+          pattern: '^CUST-[0-9]{5}$'
+          description: Customer identifier in format CUST-XXXXX
+        total_amount_cents:
+          type: integer
+          minimum: 100
+          description: Total order amount in cents
+        status:
+          type: string
+          enum:
+            - PENDING
+            - PROCESSING
+            - COMPLETED
+          description: Current status of the order
+
+    OrderResponse:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+        customer_id:
+          type: string
+        total_amount_cents:
+          type: integer
+        status:
+          type: string
+          enum:
+            - PENDING
+            - PROCESSING
+            - COMPLETED
+        created_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        code:
+          type: string
+          description: Error code
+        details:
+          type: object
+          description: Additional error details
